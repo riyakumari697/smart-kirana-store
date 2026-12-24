@@ -151,10 +151,16 @@ function voice(){
   const r=new R(); r.lang='en-IN';
   r.onresult=e=>{
     const said=e.results[0][0].transcript.toLowerCase();
-    const words={one:1,two:2,three:3,four:4,five:5};
-    const n=parseInt(said)||words[said.split(' ')[0]]||1;
     const p=db.products.find(p=>p.name.toLowerCase().split(' ').some(w=>w.length>2&&said.includes(w)));
-    p?add(p.id,n):alert('Not found: '+said);
+    if(!p) return alert('Not found: '+said);
+    const nums={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,ek:1,do:2,teen:3,char:4,paanch:5};
+    const name=p.name.toLowerCase().split(' ');
+    const n=said.replace(/\d+\s*(kg|gm|g|ml|litre|l|rupees|rs)\b/g,'').split(' ')
+      .filter(w=>!name.includes(w))
+      .map(w=>nums[w]||(/^\d+$/.test(w)?+w:0)).find(x=>x)||1;
+    const free=stock(p)-(cart[p.id]||0);
+    if(n>free) return alert(`Heard "${said}". Only ${free} more in stock.`);
+    if(confirm(`Heard "${said}". Add ${n} of ${p.name}?`)) add(p.id,n);
   };
   r.start();
 }
