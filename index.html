@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dukaan Khata</title>
+<style>
+:root{--bg:#f3f7fb;--card:#fff;--ink:#14285a;--line:#c5d5ea;--red:#c22f3d;--amber:#8a5a00;--green:#176b45;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1830;--card:#182444;--ink:#e8eefc;--line:#33446e;--red:#ff8089;--amber:#f0b84c;--green:#63d39e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:640px;padding:12px 16px 96px;font:18px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1{border-bottom:3px double var(--red);font-family:Georgia,serif}
+h2{font-size:1.1rem;margin-top:24px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px}
+input{width:100%;margin:4px 0}
+button{cursor:pointer;font-weight:600}
+.red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:2px solid var(--ink)}
+nav button{flex:1;border:0;border-radius:0;padding:18px 4px}
+nav .on{background:var(--ink);color:var(--card)}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const KEY='kirana-v1', $=id=>document.getElementById(id);
+let db={products:[],sales:[],customers:[],payments:[]}, tab='Today', cart={};
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Could not save on this phone')}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(d=Date.now())=>new Date(d).toLocaleDateString('en-CA');
+const left=exp=>exp?Math.round((new Date(exp)-new Date(day()))/864e5):9999;
+const good=p=>p.batches.filter(b=>b.qty>0&&left(b.exp)>=0);
+const stock=p=>good(p).reduce((n,b)=>n+b.qty,0);
+const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
+const row=(a,b='')=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
+const btn=(label,call)=>`<button onclick="${call}">${label}</button>`;
+const input=(id,label,type='text')=>`<label>${label}<input id="${id}" type="${type}" ${type=='number'?'min="0" inputmode="decimal"':''}></label>`;
+
+function account(c){
+  const bills=db.sales.filter(s=>s.cust==c.id);
+  let paid=sum(db.payments.filter(p=>p.cust==c.id),p=>p.amt);
+  const due=sum(bills,s=>s.total)-paid;
+  const oldest=bills.find(s=>(paid-=s.total)<0);
+  return {due,days:oldest?-left(day(oldest.t)):0};
+}
+
+const views={
+Today(){
+  const sales=db.sales.filter(s=>day(s.t)==day());
+  const pays=db.payments.filter(p=>day(p.t)==day());
+  const got=m=>sum(sales.filter(s=>s.mode==m),s=>s.total)+sum(pays.filter(p=>p.mode==m),p=>p.amt);
+  let alerts='', order='';
+  db.products.forEach(p=>{
+    const n=stock(p), name=esc(p.name);
+    p.batches.filter(b=>b.qty>0&&left(b.exp)<=60).forEach(b=>{
+      const d=left(b.exp);
+      alerts+=row(name+` (${b.qty})`,`<b class="${d<=30?'red':'amber'}">${d<0?'Expired, remove':d+' days left'}</b>`);
+    });
+    if(n<=10) alerts+=row(name,`<b class="red">Only ${n} left</b>`);
+    const recent=db.sales.filter(s=>-left(day(s.t))<7);
+    const sold=sum(recent,s=>sum(s.items.filter(i=>i.id==p.id),i=>i.qty));
+    const age=Math.min(7,Math.max(1,1-left(day(p.id))));
+    const need=Math.ceil(sold/age*7)-n;
+    if(need>0) order+=row(name,`Buy about ${need}`);
+  });
+  return row('Bills today',sales.length)+row('Cash received','₹'+got('cash'))+row('UPI received','₹'+got('upi'))
+   +row('Given on udhaar','₹'+got('udhaar'))
+   +'<h2>Needs attention</h2>'+(alerts||'<p>All good.</p>')
+   +'<h2>Reorder for next 7 days</h2>'+(order||'<p>Nothing yet.</p>')
+   +'<h2>Backup</h2>'+btn('Download backup','backup()')+'<label>Restore backup<input type="file" accept=".json" onchange="restore(this.files[0])"></label>';
+},
+Sell(){
+  const items=db.products.map(p=>row(`${esc(p.name)}<br><small>₹${p.price}, ${stock(p)} in stock</small>`,
+    (cart[p.id]?btn('−',`add(${p.id},-1)`)+` <b>${cart[p.id]}</b> `:'')+btn('+',`add(${p.id},1)`))).join('');
+  const total=sum(db.products,p=>(cart[p.id]||0)*p.price);
+  return btn('🎤 Speak item, like "2 Maggi"','voice()')+(items||'<p>Add products in Stock first.</p>')
+   +`<h2>Total ₹${total}</h2>`+btn('Paid by cash',"sell('cash')")+' '+btn('Paid by UPI',"sell('upi')")
+   +'<h2>Or pay later</h2>'+input('cn','Customer name')+input('cp','Phone (10 digits)','tel')+btn('Add to khata',"sell('udhaar')");
+},
+Stock(){
+  return '<h2>Add stock</h2>'+input('pn','Product name (same name adds a new batch)')+input('pq','Quantity','number')
+   +input('pp','Selling price ₹','number')+input('pe','Expiry date (leave empty if none)','date')+btn('Save stock','addStock()')
+   +'<h2>In the shop</h2>'+db.products.map(p=>row(`${esc(p.name)}: <b class="${stock(p)<=10||good(p).some(b=>left(b.exp)<=30)?'red':''}">${stock(p)}</b><br><small>${good(p).map(b=>b.qty+(b.exp?' expire '+b.exp:' no expiry')).join(', ')}</small>`,btn('Delete',`del(${p.id})`))).join('');
+},
+Khata(){
+  return db.customers.map(c=>{
+    const a=account(c), msg=encodeURIComponent(`Namaste ${c.name}, ₹${a.due} is pending at our shop. Please pay when convenient. Thank you.`);
+    return `<h2>${esc(c.name)}: <span class="${a.due>0?'red':'green'}">₹${a.due}</span></h2>`
+    +(a.due>0?`<small>Pending ${a.days} days</small>`+input('a'+c.id,'Amount received ₹','number')
+      +btn('Got cash',`pay(${c.id},'cash')`)+' '+btn('Got UPI',`pay(${c.id},'upi')`)
+      +(c.phone?` <a href="https://wa.me/91${c.phone}?text=${msg}" target="_blank" rel="noopener">WhatsApp reminder</a>`:''):'');
+  }).join('')||'<p>No udhaar yet. Choose "Add to khata" while selling.</p>';
+}};
+
+function show(t=tab){
+  tab=t; $('title').textContent=t=='Today'?'Dukaan Khata':t;
+  $('app').innerHTML=views[t]();
+  $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==t?'on':''}" onclick="show('${k}')">${k}</button>`).join('');
+}
+function add(id,n){
+  const p=db.products.find(p=>p.id==id);
+  cart[id]=Math.max(0,Math.min(stock(p),(cart[id]||0)+n));
+  show();
+}
+function sell(mode){
+  const items=db.products.filter(p=>cart[p.id]).map(p=>({id:p.id,qty:cart[p.id],price:p.price}));
+  if(!items.length) return alert('Add an item first');
+  let cust;
+  if(mode=='udhaar'){
+    const name=$('cn').value.trim(), phone=$('cp').value.replace(/\D/g,'').slice(-10);
+    if(!name) return alert('Enter customer name');
+    let c=db.customers.find(c=>c.name.toLowerCase()==name.toLowerCase());
+    if(!c) db.customers.push(c={id:Date.now(),name,phone:''});
+    if(phone.length==10) c.phone=phone;
+    cust=c.id;
+  }
+  items.forEach(i=>{
+    let q=i.qty;
+    good(db.products.find(p=>p.id==i.id)).sort((a,b)=>left(a.exp)-left(b.exp)).forEach(b=>{
+      const take=Math.min(q,b.qty); b.qty-=take; q-=take;
+    });
+  });
+  db.sales.push({t:Date.now(),items,total:sum(items,i=>i.qty*i.price),mode,cust});
+  cart={}; save(); show(); alert('Sale saved');
+}
+function addStock(){
+  const name=$('pn').value.trim(), qty=Math.floor(+$('pq').value), price=+$('pp').value;
+  let p=db.products.find(p=>p.name.toLowerCase()==name.toLowerCase());
+  if(!name||qty<=0||!(price>0||p)) return alert('Enter name, quantity and price');
+  if(!p) db.products.push(p={id:Date.now(),name,price,batches:[]});
+  if(price>0) p.price=price;
+  p.batches.push({qty,exp:$('pe').value});
+  save(); show();
+}
+function del(id){
+  if(!confirm('Delete this product?')) return;
+  db.products=db.products.filter(p=>p.id!=id); delete cart[id]; save(); show();
+}
+function pay(id,mode){
+  const amt=+$('a'+id).value, due=account({id}).due;
+  if(!(amt>0&&amt<=due)) return alert('Enter an amount up to ₹'+due);
+  db.payments.push({t:Date.now(),cust:id,amt,mode}); save(); show();
+}
+function voice(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R) return alert('Voice works best in Chrome');
+  const r=new R(); r.lang='en-IN';
+  r.onresult=e=>{
+    const said=e.results[0][0].transcript.toLowerCase();
+    const words={one:1,two:2,three:3,four:4,five:5};
+    const n=parseInt(said)||words[said.split(' ')[0]]||1;
+    const p=db.products.find(p=>p.name.toLowerCase().split(' ').some(w=>w.length>2&&said.includes(w)));
+    p?add(p.id,n):alert('Not found: '+said);
+  };
+  r.start();
+}
+function backup(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+  a.download='kirana-backup-'+day()+'.json'; a.click();
+}
+async function restore(f){
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d.products||!d.sales||!d.customers||!d.payments) throw 0;
+    if(confirm('Replace current data with this backup?')){db=d;save();show()}
+  }catch(e){alert('This is not a valid backup file')}
+}
+show();
+</script>
+</body>
+</html>
