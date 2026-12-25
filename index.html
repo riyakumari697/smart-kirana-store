@@ -5,195 +5,344 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dukaan Khata</title>
 <style>
-:root{--bg:#f3f7fb;--card:#fff;--ink:#14285a;--line:#c5d5ea;--red:#c22f3d;--amber:#8a5a00;--green:#176b45;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1830;--card:#182444;--ink:#e8eefc;--line:#33446e;--red:#ff8089;--amber:#f0b84c;--green:#63d39e;color-scheme:dark}}
+:root{--bg:#f3f7fb;--card:#fff;--ink:#14285a;--line:#c5d5ea;--red:#c22f3d;--green:#176b45;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1830;--card:#182444;--ink:#e8eefc;--line:#33446e;--red:#ff8089;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:640px;padding:12px 16px 96px;font:18px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-h1{border-bottom:3px double var(--red);font-family:Georgia,serif}
-h2{font-size:1.1rem;margin-top:24px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
-input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px}
-input{width:100%;margin:4px 0}
-button{cursor:pointer;font-weight:600}
-.red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}
+body{margin:0 auto;max-width:640px;padding:0 14px 100px;font:18px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{border-bottom:3px double var(--red);margin-bottom:14px;padding:12px 0}
+header h1{margin:0;font-family:Georgia,serif}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.grid .card{margin:0}
+.big{display:block;font-size:1.6rem;font-weight:800}
+input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px;min-height:46px}
+input{width:100%;margin-bottom:8px}
+button{font-weight:600;cursor:pointer;margin:0 6px 6px 0}
+button:hover{filter:brightness(1.12)}
+.primary,nav .on{background:var(--ink);color:var(--card)}
+.red{color:var(--red);font-weight:700}
+.card a{display:block;text-align:center;padding:11px;border-radius:8px;background:#176b45;color:#fff;font-weight:600;text-decoration:none}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:2px solid var(--ink)}
-nav button{flex:1;border:0;border-radius:0;padding:18px 4px}
-nav .on{background:var(--ink);color:var(--card)}
+nav button{flex:1;margin:0;border:0;border-radius:0;padding:16px 4px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-size:1.1rem;overflow-wrap:anywhere}
+.price{font-weight:800;font-size:1.15rem}
+.product{display:flex;flex-direction:column;gap:10px;min-width:0}
+.product .name{min-height:2.9em}
+.stepper{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:4px}
+.stepper button{margin:0;padding:0}
+.stepper input{margin:0;text-align:center;padding:4px;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button{display:none}
+.batch{font-size:.95rem;padding-top:6px}
+.end{text-align:right;margin-top:8px}
+.small{font-size:.9rem;min-height:36px;padding:4px 14px;margin:0;color:var(--red)}
+nav{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:612px;margin:auto;gap:6px;padding:6px;border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 20px rgba(20,40,90,.18)}
+nav button{margin:0;padding:8px 2px;border-radius:15px;font-size:.85rem;background:transparent;box-shadow:none;transition:background .15s,transform .15s}
+nav button::before{display:block;font-size:1.4rem;line-height:1.3}
+nav button:nth-child(1)::before{content:"🏠"}
+nav button:nth-child(2)::before{content:"🛒"}
+nav button:nth-child(3)::before{content:"📦"}
+nav button:nth-child(4)::before{content:"📒"}
+nav button:hover{background:var(--line)}
+nav button:active{transform:scale(.94)}
+nav button.on,nav button.on:hover{background:var(--ink);color:var(--card)}
+main{padding-bottom:120px}
+.center{text-align:center}
+h3{margin:8px 0;font-size:1.1rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.pair button{margin:0}
+.green{color:var(--green);font-weight:700}
+.entry{padding:12px 0;border-bottom:1px solid var(--line)}
+.entry:first-child{padding-top:0}
+.entry:last-child{border:0;padding-bottom:0}
+.grid .card.product,.card:has(>.line>.name){border:0;border-radius:18px;box-shadow:0 1px 2px rgba(20,40,90,.08),0 8px 24px rgba(20,40,90,.1);padding:16px}
+.name{font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.product .name{min-height:2.5em}
+.price{color:var(--ink);font-size:1.3rem}
+.product small{background:var(--bg);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.stepper{background:var(--bg);border-radius:99px;padding:4px}
+.stepper button{border:0;border-radius:50%;width:40px;height:40px;min-height:40px;background:var(--card);box-shadow:0 1px 4px rgba(20,40,90,.15)}
+.stepper button:last-child{background:var(--ink);color:var(--card)}
+.stepper input{border:0;background:transparent;min-height:40px;font-weight:700}
+.batch{border-top:1px solid var(--line);margin-top:6px}
+.small{border:0;background:var(--bg);border-radius:99px}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+body{max-width:480px}
+nav{max-width:450px}
+.grid{gap:8px}
+.grid .card.product,.card:has(>.line>.name){padding:10px 12px;border-radius:14px;margin-bottom:0}
+.product{gap:6px}
+.product .name{min-height:0;font-size:1rem}
+.product .line{margin-top:auto}
+.price{font-size:1.1rem}
+.stepper{grid-template-columns:32px minmax(0,1fr) 32px;padding:3px;width:100%;max-width:140px;align-self:center}
+.stepper button{width:32px;height:32px;min-height:32px}
+.stepper input{min-height:32px;height:32px}
+.batch{font-size:.85rem;margin-top:4px;padding-top:4px}
+.end{margin-top:4px}
+.small{min-height:30px;font-size:.8rem}
+main>.card{margin-bottom:14px!important}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
-<h1 id="title"></h1>
-<main id="app"></main>
-<nav id="nav"></nav>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script>
-const KEY='kirana-v1', $=id=>document.getElementById(id);
-let db={products:[],sales:[],customers:[],payments:[]}, tab='Today', cart={};
-try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Could not save on this phone')}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+<div id="root">Loading…</div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+const KEY='kirana-v1';
+const empty={products:[],sales:[],customers:[],payments:[]};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||empty}catch{return empty}};
 const day=(d=Date.now())=>new Date(d).toLocaleDateString('en-CA');
-const left=exp=>exp?Math.round((new Date(exp)-new Date(day()))/864e5):9999;
+const left=e=>e?Math.round((new Date(e)-new Date(day()))/864e5):9999;
 const good=p=>p.batches.filter(b=>b.qty>0&&left(b.exp)>=0);
-const stock=p=>good(p).reduce((n,b)=>n+b.qty,0);
 const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
-const row=(a,b='')=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
-const btn=(label,call)=>`<button onclick="${call}">${label}</button>`;
-const input=(id,label,type='text')=>`<label>${label}<input id="${id}" type="${type}" ${type=='number'?'min="0" inputmode="decimal"':''}></label>`;
+const stock=p=>sum(good(p),b=>b.qty);
+const due=(db,id)=>sum(db.sales.filter(s=>s.cust==id),s=>s.total)-sum(db.payments.filter(p=>p.cust==id),p=>p.amt);
 
-function account(c){
-  const bills=db.sales.filter(s=>s.cust==c.id);
-  let paid=sum(db.payments.filter(p=>p.cust==c.id),p=>p.amt);
-  const due=sum(bills,s=>s.total)-paid;
-  const oldest=bills.find(s=>(paid-=s.total)<0);
-  return {due,days:oldest?-left(day(oldest.t)):0};
-}
-
-const views={
-Today(){
-  const sales=db.sales.filter(s=>day(s.t)==day());
-  const pays=db.payments.filter(p=>day(p.t)==day());
-  const got=m=>sum(sales.filter(s=>s.mode==m),s=>s.total)+sum(pays.filter(p=>p.mode==m),p=>p.amt);
-  let alerts='', order='';
-  db.products.forEach(p=>{
-    const n=stock(p), name=esc(p.name);
-    p.batches.filter(b=>b.qty>0&&left(b.exp)<=60).forEach(b=>{
-      const d=left(b.exp);
-      alerts+=row(name+` (${b.qty})`,`<b class="${d<=30?'red':'amber'}">${d<0?'Expired, remove':d+' days left'}</b>`);
-    });
-    if(n<=10) alerts+=row(name,`<b class="red">Only ${n} left</b>`);
-    const recent=db.sales.filter(s=>-left(day(s.t))<7);
-    const sold=sum(recent,s=>sum(s.items.filter(i=>i.id==p.id),i=>i.qty));
-    const age=Math.min(7,Math.max(1,1-left(day(p.id))));
-    const need=Math.ceil(sold/age*7)-n;
-    if(need>0) order+=row(name,`Buy about ${need}`);
-  });
-  return row('Bills today',sales.length)+row('Cash received','₹'+got('cash'))+row('UPI received','₹'+got('upi'))
-   +row('Given on udhaar','₹'+got('udhaar'))
-   +'<h2>Needs attention</h2>'+(alerts||'<p>All good.</p>')
-   +'<h2>Reorder for next 7 days</h2>'+(order||'<p>Nothing yet.</p>')
-   +'<h2>Backup</h2>'+btn('Download backup','backup()')+' '+btn('Download Excel','excel()')+'<label>Restore backup<input type="file" accept=".json" onchange="restore(this.files[0])"></label>';
-},
-Sell(){
-  const items=db.products.map(p=>row(`${esc(p.name)}<br><small>₹${p.price}, ${stock(p)} in stock</small>`,
-    (cart[p.id]?btn('−',`add(${p.id},-1)`)+` <b>${cart[p.id]}</b> `:'')+btn('+',`add(${p.id},1)`))).join('');
-  const total=sum(db.products,p=>(cart[p.id]||0)*p.price);
-  return btn('🎤 Speak item, like "2 Maggi"','voice()')+(items||'<p>Add products in Stock first.</p>')
-   +`<h2>Total ₹${total}</h2>`+btn('Paid by cash',"sell('cash')")+' '+btn('Paid by UPI',"sell('upi')")
-   +'<h2>Or pay later</h2>'+input('cn','Customer name')+input('cp','Phone (10 digits)','tel')+btn('Add to khata',"sell('udhaar')");
-},
-Stock(){
-  return '<h2>Add stock</h2>'+input('pn','Product name (same name adds a new batch)')+input('pq','Quantity','number')
-   +input('pp','Selling price ₹','number')+input('pe','Expiry date (leave empty if none)','date')+btn('Save stock','addStock()')
-   +'<h2>In the shop</h2>'+db.products.map(p=>row(`${esc(p.name)}: <b class="${stock(p)<=10||good(p).some(b=>left(b.exp)<=30)?'red':''}">${stock(p)}</b><br><small>${good(p).map(b=>b.qty+(b.exp?' expire '+b.exp:' no expiry')).join(', ')}</small>`,btn('Delete',`del(${p.id})`))).join('');
-},
-Khata(){
-  return db.customers.map(c=>{
-    const a=account(c), msg=encodeURIComponent(`Namaste ${c.name}, ₹${a.due} is pending at our shop. Please pay when convenient. Thank you.`);
-    return `<h2>${esc(c.name)}: <span class="${a.due>0?'red':'green'}">₹${a.due}</span></h2>`
-    +(a.due>0?`<small>Pending ${a.days} days</small>`+input('a'+c.id,'Amount received ₹','number')
-      +btn('Got cash',`pay(${c.id},'cash')`)+' '+btn('Got UPI',`pay(${c.id},'upi')`)
-      +(c.phone?` <a href="https://wa.me/91${c.phone}?text=${msg}" target="_blank" rel="noopener">WhatsApp reminder</a>`:''):'');
-  }).join('')||'<p>No udhaar yet. Choose "Add to khata" while selling.</p>';
-}};
-
-function show(t=tab){
-  tab=t; $('title').textContent=t=='Today'?'Dukaan Khata':t;
-  $('app').innerHTML=views[t]();
-  $('nav').innerHTML=Object.keys(views).map(k=>`<button class="${k==t?'on':''}" onclick="show('${k}')">${k}</button>`).join('');
-}
-function add(id,n){
-  const p=db.products.find(p=>p.id==id);
-  cart[id]=Math.max(0,Math.min(stock(p),(cart[id]||0)+n));
-  show();
-}
-function sell(mode){
-  const items=db.products.filter(p=>cart[p.id]).map(p=>({id:p.id,qty:cart[p.id],price:p.price}));
-  if(!items.length) return alert('Add an item first');
-  let cust;
-  if(mode=='udhaar'){
-    const name=$('cn').value.trim(), phone=$('cp').value.replace(/\D/g,'').slice(-10);
-    if(!name) return alert('Enter customer name');
-    let c=db.customers.find(c=>c.name.toLowerCase()==name.toLowerCase());
-    if(!c) db.customers.push(c={id:Date.now(),name,phone:''});
-    if(phone.length==10) c.phone=phone;
-    cust=c.id;
+const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,ek:1,do:2,teen:3,char:4,paanch:5,che:6,saat:7,aath:8,nau:9,das:10,bees:20,pachas:50};
+function quantity(said,name){
+  const skip=name.toLowerCase().split(' ');
+  let n=0,found=false;
+  for(const w of said.replace(/\d+\s*(kg|gm|g|ml|litre|l|rupees|rs)\b/g,'').split(/[\s-]+/)){
+    if(skip.includes(w)) continue;
+    if(/^\d+$/.test(w)) return +w;
+    if(w in NUM){n+=NUM[w];found=true}
+    else if(w==='hundred'){n=(n||1)*100;found=true}
+    else if(found&&w!=='and') break;
   }
-  items.forEach(i=>{
-    let q=i.qty;
-    good(db.products.find(p=>p.id==i.id)).sort((a,b)=>left(a.exp)-left(b.exp)).forEach(b=>{
-      const take=Math.min(q,b.qty); b.qty-=take; q-=take;
+  return n||1;
+}
+
+let LANG='en';
+try{LANG=localStorage.getItem('kirana-lang')||'en'}catch{}
+const pairs=`Dukaan Khata=दुकान खाता|Today=आज|Sell=बेचें|Stock=स्टॉक|Khata=खाता|Bills=बिल|Cash=नकद|Udhaar=उधार|Needs attention=ध्यान दें|All good.=सब ठीक है।|Download Excel=Excel डाउनलोड करें|Download backup=बैकअप डाउनलोड करें|Restore backup=बैकअप वापस लाएँ|🎤 Speak item and quantity=🎤 सामान और मात्रा बोलें|left=बचे|Total=कुल|Remove=हटाएँ|Paid by cash=नकद मिला|Paid by UPI=UPI से मिला|Customer name=ग्राहक का नाम|Phone=फ़ोन|Pay later (add to khata)=बाद में देंगे (खाते में लिखें)|Product name=सामान का नाम|Quantity=मात्रा|Selling price ₹=बेचने का दाम ₹|Expiry date (optional)=खराब होने की तारीख (ज़रूरी नहीं)|Save stock=स्टॉक सेव करें|in stock=स्टॉक में|units=नग|No expiry=कोई एक्सपायरी नहीं|Delete=मिटाएँ|No udhaar yet.=अभी कोई उधार नहीं।|🔍 Search product=🔍 सामान खोजें|🔍 Search name or phone=🔍 नाम या फ़ोन खोजें|No customer found.=कोई ग्राहक नहीं मिला।|No product found. Add it in Stock.=सामान नहीं मिला। स्टॉक में जोड़ें।|Open account=खाता खोलें|← All customers=← सभी ग्राहक|No phone saved=फ़ोन नंबर नहीं है|pending=बाकी|All paid=सब चुकता|Receive payment=पैसे लें|Amount received ₹=मिली रकम ₹|Got cash=नकद मिला|Got UPI=UPI मिला|WhatsApp reminder=WhatsApp याद दिलाएँ|Add phone for WhatsApp reminder=WhatsApp के लिए फ़ोन नंबर डालें|Save phone=नंबर सेव करें|History=हिसाब|Bought=खरीदा|Paid=चुकाया|✓ Fully paid=✓ पूरा चुकता|By UPI=UPI से|By cash=नकद|Most sold items.=सबसे ज़्यादा बिकने वाले।|First few items.=कुछ सामान।|Search to find others.=बाकी के लिए खोजें।|Showing 6 of=6 दिख रहे हैं, कुल|. Type more to narrow down.=। और अक्षर लिखें।|Sale saved=बिक्री सेव हो गई|Add an item first=पहले सामान चुनें|Enter customer name=ग्राहक का नाम लिखें|Enter name, quantity and price=नाम, मात्रा और दाम लिखें|Enter a 10 digit phone number=10 अंकों का फ़ोन नंबर डालें`;
+const HI=Object.fromEntries(pairs.split('|').map(x=>x.split('=')));
+const RULES=[[/: only (\d+) left$/,': सिर्फ़ $1 बचे'],[/: expired, remove$/,': एक्सपायर हो गया, हटाएँ'],[/: (\d+) days to expiry$/,': $1 दिन में एक्सपायरी'],[/: buy about (\d+) for next week$/,': अगले हफ़्ते के लिए लगभग $1 खरीदें'],[/^Expires /,'एक्सपायरी '],[/ still pending$/,' बाकी'],[/^Delete (.*)\?$/,'$1 मिटाएँ?'],[/^Add (\d+) of (.*)\?$/,'$2 के $1 जोड़ें?'],[/^Enter an amount up to /,'इतनी या कम रकम डालें: '],[/^Heard: /,'सुना: '],[/Listening…$/,'सुन रहे हैं…']];
+function tr(x){
+  if(LANG!=='hi'||typeof x!=='string') return x;
+  const k=x.trim();
+  if(HI[k]) return x.replace(k,HI[k]);
+  return RULES.reduce((y,[a,b])=>y.replace(a,b),x);
+}
+const make=React.createElement;
+React.createElement=(type,props,...kids)=>make(type,props&&props.placeholder?{...props,placeholder:tr(props.placeholder)}:props,...kids.map(tr));
+const say=window.alert.bind(window), ask=window.confirm.bind(window);
+window.alert=m=>say(tr(m));
+window.confirm=m=>ask(tr(m));
+const message=(name,amt)=>encodeURIComponent(LANG==='hi'?`नमस्ते ${name}, हमारी दुकान का ₹${amt} बाकी है। धन्यवाद।`:`Namaste ${name}, ₹${amt} is pending at our shop. Thank you.`);
+function App(){
+  const [lang,setLang]=useState(LANG);
+  LANG=lang;
+  const toggle=()=>{const l=lang==='hi'?'en':'hi';try{localStorage.setItem('kirana-lang',l)}catch{}setLang(l)};
+  const [db,setDb]=useState(load);
+  const [tab,setTab]=useState('Today');
+  const [cart,setCart]=useState({});
+  const [f,setF]=useState({});
+  const [q,setQ]=useState('');
+  const [heard,setHeard]=useState('');
+  const [acc,setAcc]=useState(null);
+  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('Could not save')}},[db]);
+  const field=(k,label,type='text')=><label>{label}<input type={type} value={f[k]||''} onChange={e=>setF({...f,[k]:e.target.value})}/></label>;
+  const setQty=(p,n)=>setCart(c=>({...c,[p.id]:Math.max(0,Math.min(stock(p),Math.floor(n)||0))}));
+  const total=sum(db.products,p=>(cart[p.id]||0)*p.price);
+  const matches=db.products.filter(p=>p.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const units={};
+  db.sales.forEach(s=>s.items.forEach(i=>units[i.id]=(units[i.id]||0)+i.qty));
+  const frequent=matches.filter(p=>units[p.id]);
+  const shown=[...(q.trim()||!frequent.length?matches:frequent)].sort((a,b)=>(units[b.id]||0)-(units[a.id]||0)).slice(0,6);
+  const search=<><input type="search" placeholder="🔍 Search product" value={q} onChange={e=>setQ(e.target.value)}/>
+    {!q.trim()&&db.products.length>shown.length&&<p>{frequent.length?'Most sold items.':'First few items.'} Search to find others.</p>}
+    {q.trim()&&matches.length>6&&<p>Showing 6 of {matches.length}. Type more to narrow down.</p>}
+    {!matches.length&&<p>No product found. Add it in Stock.</p>}</>;
+
+  function addStock(){
+    const name=(f.pn||'').trim(), qty=Math.floor(+f.pq), price=+f.pp;
+    const old=db.products.find(p=>p.name.toLowerCase()===name.toLowerCase());
+    if(!name||!(qty>0)||!(price>0||old)) return alert('Enter name, quantity and price');
+    const batch={qty,exp:f.pe||''};
+    const item=old?{...old,price:price>0?price:old.price,batches:[...old.batches,batch]}:{id:Date.now(),name,price,batches:[batch]};
+    setDb({...db,products:old?db.products.map(p=>p.id===old.id?item:p):[...db.products,item]});
+    setF({});
+  }
+  function sell(mode){
+    const items=db.products.filter(p=>cart[p.id]).map(p=>({id:p.id,name:p.name,qty:cart[p.id],price:p.price}));
+    if(!items.length) return alert('Add an item first');
+    const next=structuredClone(db);
+    let cust;
+    if(mode==='udhaar'){
+      const name=(f.cn||'').trim(), phone=(f.cp||'').replace(/\D/g,'').slice(-10);
+      if(!name) return alert('Enter customer name');
+      let c=next.customers.find(c=>c.name.toLowerCase()===name.toLowerCase());
+      if(!c) next.customers.push(c={id:Date.now(),name,phone:''});
+      if(phone.length===10) c.phone=phone;
+      cust=c.id;
+    }
+    items.forEach(i=>{
+      let q=i.qty;
+      good(next.products.find(p=>p.id===i.id)).sort((a,b)=>left(a.exp)-left(b.exp)).forEach(b=>{
+        const take=Math.min(q,b.qty); b.qty-=take; q-=take;
+      });
     });
+    next.sales.push({t:Date.now(),items,total,mode,cust});
+    setDb(next);setCart({});setF({});alert('Sale saved');
+  }
+  function savePhone(id){
+    const phone=(f['ph'+id]||'').replace(/\D/g,'').slice(-10);
+    if(phone.length!==10) return alert('Enter a 10 digit phone number');
+    setDb({...db,customers:db.customers.map(c=>c.id===id?{...c,phone}:c)});setF({});
+  }
+  function pay(id,mode){
+    const amt=+f['a'+id];
+    if(!(amt>0&&amt<=due(db,id))) return alert('Enter an amount up to ₹'+due(db,id));
+    setDb({...db,payments:[...db.payments,{t:Date.now(),cust:id,amt,mode}]});setF({});
+  }
+  function voice(){
+    const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!R) return alert('Voice works best in Chrome');
+    const r=new R(); r.lang='en-IN'; r.interimResults=true;
+    setHeard('🎙️ Listening…');
+    r.onerror=e=>setHeard('Could not hear: '+e.error+'. Tap the mic to try again.');
+    r.onend=()=>setHeard(h=>h==='🎙️ Listening…'?'Heard nothing. Tap the mic to try again.':h);
+    r.onresult=e=>{
+      const text=Array.from(e.results).map(x=>x[0].transcript).join('');
+      setHeard('Heard: "'+text+'"');
+      if(!e.results[e.results.length-1].isFinal) return;
+      const said=text.toLowerCase().replace(/,/g,'');
+      setTimeout(()=>{
+      const score=p=>p.name.toLowerCase().split(' ').filter(w=>w.length>2&&said.includes(w)).length;
+      const p=db.products.reduce((best,x)=>score(x)>(best?score(best):0)?x:best,null);
+      if(!p) return alert('Not found: '+said);
+      const n=quantity(said,p.name), now=cart[p.id]||0;
+      if(n>stock(p)-now) return alert(`Heard "${said}". Only ${stock(p)-now} more in stock.`);
+      if(confirm(`Add ${n} of ${p.name}?`)) setQty(p,now+n);
+      },400);
+    };
+    r.start();
+  }
+  function excel(){
+    if(!window.XLSX) return alert('Connect to the internet and reload');
+    const book=XLSX.utils.book_new();
+    const name=(list,id)=>list.find(x=>x.id===id)?.name||'';
+    const sheet=(title,rows)=>XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(rows),title);
+    sheet('Stock',db.products.flatMap(p=>p.batches.filter(b=>b.qty>0).map(b=>({Product:p.name,Quantity:b.qty,Price:p.price,Expiry:b.exp}))));
+    sheet('Sales',db.sales.flatMap(s=>s.items.map(i=>({Date:day(s.t),Product:name(db.products,i.id),Quantity:i.qty,Amount:i.qty*i.price,Payment:s.mode,Customer:name(db.customers,s.cust)}))));
+    sheet('Khata',db.customers.map(c=>({Customer:c.name,Phone:c.phone,Pending:due(db,c.id)})));
+    sheet('Payments',db.payments.map(p=>({Date:day(p.t),Customer:name(db.customers,p.cust),Amount:p.amt,Method:p.mode})));
+    XLSX.writeFile(book,'kirana-'+day()+'.xlsx');
+  }
+  function backup(){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+    a.download='kirana-backup-'+day()+'.json';a.click();
+  }
+  async function restore(file){
+    try{
+      const d=JSON.parse(await file.text());
+      if(!Object.keys(empty).every(k=>Array.isArray(d[k]))) throw 0;
+      if(confirm('Replace current data?')) setDb(d);
+    }catch{alert('Not a valid backup file')}
+  }
+
+  const sales=db.sales.filter(s=>day(s.t)===day());
+  const got=m=>sum(sales.filter(s=>s.mode===m),s=>s.total)+sum(db.payments.filter(p=>p.mode===m&&day(p.t)===day()),p=>p.amt);
+  const alerts=db.products.flatMap(p=>{
+    const out=p.batches.filter(b=>b.qty>0&&left(b.exp)<=60).map(b=>`${p.name} (${b.qty}): ${left(b.exp)<0?'expired, remove':left(b.exp)+' days to expiry'}`);
+    if(stock(p)<=10) out.push(`${p.name}: only ${stock(p)} left`);
+    const sold=sum(db.sales.filter(s=>-left(day(s.t))<7),s=>sum(s.items.filter(i=>i.id===p.id),i=>i.qty));
+    const need=Math.ceil(sold/Math.min(7,Math.max(1,1-left(day(p.id))))*7)-stock(p);
+    if(need>0) out.push(`${p.name}: buy about ${need} for next week`);
+    return out;
   });
-  db.sales.push({t:Date.now(),items,total:sum(items,i=>i.qty*i.price),mode,cust});
-  cart={}; save(); show(); alert('Sale saved');
+
+  return <>
+    <header><div className="line"><h1>Dukaan Khata</h1><button onClick={toggle}>{lang==='hi'?'English':'हिंदी'}</button></div>{new Date().toLocaleDateString(lang==='hi'?'hi-IN':'en-IN',{dateStyle:'full'})}</header>
+    <main>
+      {tab==='Today'&&<>
+        <div className="grid">
+          {[['Bills',sales.length],['Cash','₹'+got('cash')],['UPI','₹'+got('upi')],['Udhaar','₹'+got('udhaar')]].map(([k,v])=><div className="card" key={k}>{k}<span className="big">{v}</span></div>)}
+        </div>
+        <h2>Needs attention</h2>
+        <div className="card">{alerts.length?alerts.map((a,i)=><p className="red" key={i}>❗ {a}</p>):<p>All good.</p>}</div>
+        <button onClick={excel}>Download Excel</button><button onClick={backup}>Download backup</button>
+        <label className="card" style={{display:'block'}}>Restore backup<input type="file" accept=".json" onChange={e=>restore(e.target.files[0])}/></label>
+      </>}
+      {tab==='Sell'&&<>
+        <button className="primary" onClick={voice}>🎤 Speak item and quantity</button>
+        {heard&&<div className="card" aria-live="polite">{heard}</div>}
+        {search}
+        <div className="grid">{shown.map(p=><div className="card product" key={p.id}>
+          <b className="name">{p.name}</b>
+          <div className="line"><span className="price">₹{p.price}</span><small className={stock(p)<=10?'red':''}>{stock(p)} left</small></div>
+          <div className="stepper">
+            <button aria-label="Remove one" onClick={()=>setQty(p,(cart[p.id]||0)-1)}>−</button>
+            <input type="number" min="0" aria-label="Quantity" placeholder="0" value={cart[p.id]||''} onChange={e=>setQty(p,+e.target.value)}/>
+            <button aria-label="Add one" onClick={()=>setQty(p,(cart[p.id]||0)+1)}>+</button>
+          </div>
+        </div>)}</div>
+        {db.products.filter(p=>cart[p.id]).map(p=><div className="card" key={p.id}>{p.name} × {cart[p.id]} <button onClick={()=>setQty(p,0)}>Remove</button></div>)}
+        <div className="card total">Total<span className="big">₹{total}</span></div>
+        <button className="primary" onClick={()=>sell('cash')}>Paid by cash</button><button className="primary" onClick={()=>sell('upi')}>Paid by UPI</button>
+        <div className="card">{field('cn','Customer name')}{field('cp','Phone','tel')}<button onClick={()=>sell('udhaar')}>Pay later (add to khata)</button></div>
+      </>}
+      {tab==='Stock'&&<>
+        <div className="card">{field('pn','Product name')}{field('pq','Quantity','number')}{field('pp','Selling price ₹','number')}{field('pe','Expiry date (optional)','date')}<button className="primary" onClick={addStock}>Save stock</button></div>
+        {search}
+        {shown.map(p=><div className="card" key={p.id}>
+          <div className="line"><b className="name">{p.name}</b><span className="price">₹{p.price}</span></div>
+          <div className={stock(p)<=10?'red':''}>{stock(p)} in stock</div>
+          {good(p).map((b,i)=><div className="line batch" key={i}><span>{b.qty} units</span><span>{b.exp?'Expires '+new Date(b.exp).toLocaleDateString('en-IN',{dateStyle:'medium'}):'No expiry'}</span></div>)}
+          <div className="end"><button className="small" onClick={()=>{if(confirm('Delete '+p.name+'?')){setDb({...db,products:db.products.filter(x=>x.id!==p.id)});setCart({...cart,[p.id]:0})}}}>Delete</button></div>
+        </div>)}
+      </>}
+      {tab==='Khata'&&(()=>{
+        const c=db.customers.find(c=>c.id===acc);
+        const found=db.customers.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q.trim().toLowerCase()));
+        if(!c) return db.customers.length?<>
+          <input type="search" placeholder="🔍 Search name or phone" value={q} onChange={e=>setQ(e.target.value)}/>
+          {!found.length&&<p>No customer found.</p>}
+          {[...found].sort((a,b)=>a.name.localeCompare(b.name)).map(c=><div className="card" key={c.id}>
+          <b>{c.name}</b><span className={'big '+(due(db,c.id)>0?'red':'')}>₹{due(db,c.id)}</span>
+          <button onClick={()=>{setAcc(c.id);setF({});window.scrollTo(0,0)}}>Open account</button>
+        </div>)}</>:<p>No udhaar yet.</p>;
+        const bills=db.sales.filter(s=>s.cust===c.id), pays=db.payments.filter(p=>p.cust===c.id);
+        let paid=sum(pays,p=>p.amt);
+        const rows=bills.map(s=>{
+          const used=Math.min(paid,s.total); paid-=used;
+          return {t:s.t,title:'Bought ₹'+s.total,note:s.items.map(i=>`${i.name||db.products.find(p=>p.id===i.id)?.name||'Deleted item'} × ${i.qty}`).join(', '),pending:s.total-used};
+        }).concat(pays.map(p=>({t:p.t,title:'Paid ₹'+p.amt,note:p.mode==='upi'?'By UPI':'By cash'}))).sort((x,y)=>y.t-x.t);
+        const owed=due(db,c.id);
+        return <>
+          <button onClick={()=>setAcc(null)}>← All customers</button>
+          <div className="card center">
+            <b className="name">{c.name}</b><div>{c.phone||'No phone saved'}</div>
+            <span className={'big '+(owed>0?'red':'')}>₹{owed}</span>{owed>0?'pending':'All paid'}
+          </div>
+          {(owed>0||!c.phone)&&<div className="card">
+            {owed>0&&<><h3>Receive payment</h3>{field('a'+c.id,'Amount received ₹','number')}
+              <div className="pair"><button className="primary" onClick={()=>pay(c.id,'cash')}>Got cash</button><button className="primary" onClick={()=>pay(c.id,'upi')}>Got UPI</button></div>
+              {c.phone&&<a target="_blank" rel="noopener" href={`https://wa.me/91${c.phone}?text=${message(c.name,owed)}`}>WhatsApp reminder</a>}</>}
+            {!c.phone&&<>{field('ph'+c.id,'Add phone for WhatsApp reminder','tel')}<button onClick={()=>savePhone(c.id)}>Save phone</button></>}
+          </div>}
+          <h3>History</h3>
+          <div className="card">{rows.map((r,i)=>{
+            const bought=r.pending!==undefined;
+            return <div className="entry" key={i}>
+              <div className="line"><b>{bought?'Bought':'Paid'}</b><b className={bought?'red':'green'}>{bought?'+':'−'} {r.title.split(' ')[1]}</b></div>
+              <small>{new Date(r.t).toLocaleString(LANG==='hi'?'hi-IN':'en-IN',{dateStyle:'medium',timeStyle:'short'})}</small>
+              <div>{r.note}</div>
+              {bought&&<small className={r.pending>0?'red':'green'}>{r.pending>0?'₹'+r.pending+' still pending':'✓ Fully paid'}</small>}
+            </div>})}
+          </div>
+        </>;
+      })()}
+    </main>
+    <nav>{['Today','Sell','Stock','Khata'].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>{setTab(t);setF({});setQ('');setHeard('');setAcc(null)}}>{t}</button>)}</nav>
+  </>;
 }
-function addStock(){
-  const name=$('pn').value.trim(), qty=Math.floor(+$('pq').value), price=+$('pp').value;
-  let p=db.products.find(p=>p.name.toLowerCase()==name.toLowerCase());
-  if(!name||qty<=0||!(price>0||p)) return alert('Enter name, quantity and price');
-  if(!p) db.products.push(p={id:Date.now(),name,price,batches:[]});
-  if(price>0) p.price=price;
-  p.batches.push({qty,exp:$('pe').value});
-  save(); show();
-}
-function del(id){
-  if(!confirm('Delete this product?')) return;
-  db.products=db.products.filter(p=>p.id!=id); delete cart[id]; save(); show();
-}
-function pay(id,mode){
-  const amt=+$('a'+id).value, due=account({id}).due;
-  if(!(amt>0&&amt<=due)) return alert('Enter an amount up to ₹'+due);
-  db.payments.push({t:Date.now(),cust:id,amt,mode}); save(); show();
-}
-function voice(){
-  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R) return alert('Voice works best in Chrome');
-  const r=new R(); r.lang='en-IN';
-  r.onresult=e=>{
-    const said=e.results[0][0].transcript.toLowerCase();
-    const p=db.products.find(p=>p.name.toLowerCase().split(' ').some(w=>w.length>2&&said.includes(w)));
-    if(!p) return alert('Not found: '+said);
-    const nums={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,ek:1,do:2,teen:3,char:4,paanch:5};
-    const name=p.name.toLowerCase().split(' ');
-    const n=said.replace(/\d+\s*(kg|gm|g|ml|litre|l|rupees|rs)\b/g,'').split(' ')
-      .filter(w=>!name.includes(w))
-      .map(w=>nums[w]||(/^\d+$/.test(w)?+w:0)).find(x=>x)||1;
-    const free=stock(p)-(cart[p.id]||0);
-    if(n>free) return alert(`Heard "${said}". Only ${free} more in stock.`);
-    if(confirm(`Heard "${said}". Add ${n} of ${p.name}?`)) add(p.id,n);
-  };
-  r.start();
-}
-function excel(){
-  if(!window.XLSX) return alert('Connect to the internet and reload the page');
-  const book=XLSX.utils.book_new();
-  const sheet=(name,head,rows)=>XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([head,...rows]),name);
-  const product=id=>db.products.find(p=>p.id==id)?.name||'Deleted product';
-  const customer=id=>db.customers.find(c=>c.id==id)?.name||'';
-  sheet('Stock',['Product','Quantity','Price','Expiry'],
-    db.products.flatMap(p=>p.batches.filter(b=>b.qty>0).map(b=>[p.name,b.qty,p.price,b.exp])));
-  sheet('Sales',['Date','Product','Quantity','Amount','Payment','Customer'],
-    db.sales.flatMap(s=>s.items.map(i=>[day(s.t),product(i.id),i.qty,i.qty*i.price,s.mode,customer(s.cust)])));
-  sheet('Khata',['Customer','Phone','Pending'],
-    db.customers.map(c=>[c.name,c.phone,account(c).due]));
-  sheet('Payments',['Date','Customer','Amount','Method'],
-    db.payments.map(p=>[day(p.t),customer(p.cust),p.amt,p.mode]));
-  XLSX.writeFile(book,'kirana-'+day()+'.xlsx');
-}
-function backup(){
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
-  a.download='kirana-backup-'+day()+'.json'; a.click();
-}
-async function restore(f){
-  try{
-    const d=JSON.parse(await f.text());
-    if(!d.products||!d.sales||!d.customers||!d.payments) throw 0;
-    if(confirm('Replace current data with this backup?')){db=d;save();show()}
-  }catch(e){alert('This is not a valid backup file')}
-}
-show();
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script>
 </body>
 </html>
