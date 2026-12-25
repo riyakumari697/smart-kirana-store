@@ -82,6 +82,7 @@ nav{max-width:450px}
 .end{margin-top:4px}
 .small{min-height:30px;font-size:.8rem}
 main>.card{margin-bottom:14px!important}
+footer{text-align:center;font-size:.9rem;margin-top:28px;padding-top:14px;border-top:3px double var(--red)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -338,6 +339,7 @@ function App(){
           </div>
         </>;
       })()}
+      <footer><b>Made by Riya Kumari</b><br/>Smart Kirana Store, a hackathon project, 2026</footer>
     </main>
     <nav>{['Today','Sell','Stock','Khata'].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>{setTab(t);setF({});setQ('');setHeard('');setAcc(null)}}>{t}</button>)}</nav>
   </>;
