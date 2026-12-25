@@ -82,7 +82,6 @@ nav{max-width:450px}
 .end{margin-top:4px}
 .small{min-height:30px;font-size:.8rem}
 main>.card{margin-bottom:14px!important}
-footer{text-align:center;font-size:.9rem;margin-top:28px;padding-top:14px;border-top:3px double var(--red)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -200,7 +199,7 @@ function App(){
     if(!(amt>0&&amt<=due(db,id))) return alert('Enter an amount up to ₹'+due(db,id));
     setDb({...db,payments:[...db.payments,{t:Date.now(),cust:id,amt,mode}]});setF({});
   }
-  function voice(){
+    function voice(){
     const R=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!R) return alert('Voice works best in Chrome');
     const r=new R(); r.lang='en-IN'; r.interimResults=true;
@@ -211,14 +210,36 @@ function App(){
       const text=Array.from(e.results).map(x=>x[0].transcript).join('');
       setHeard('Heard: "'+text+'"');
       if(!e.results[e.results.length-1].isFinal) return;
-      const said=text.toLowerCase().replace(/,/g,'');
+      const isNum=w=>/^\d+$/.test(w)||w in NUM||w==='hundred';
+      const words=text.toLowerCase().replace(/,/g,' and ').replace(/\d+\s*(kg|gm|g|ml|litre|l|rupees|rs)\b/g,'').split(/[\s-]+/).filter(Boolean);
+      const numberFirst=isNum(words[0]||'');
+      const parts=[[]];
+      words.forEach(w=>{
+        const part=parts[parts.length-1];
+        const hasName=part.some(x=>!isNum(x)), hasNum=part.some(isNum);
+        if(w==='and'&&hasName) return parts.push([]);
+        if(numberFirst?isNum(w)&&hasName:!isNum(w)&&hasName&&hasNum) parts.push([w]);
+        else part.push(w);
+      });
+      const one=w=>w.replace(/s$/,'');
+      const picked=new Map(), problems=[];
+      parts.filter(x=>x.length).forEach(part=>{
+        const heardWords=part.map(one);
+        const score=p=>p.name.toLowerCase().split(' ').filter(w=>w.length>2&&heardWords.includes(one(w))).length;
+        const p=db.products.reduce((best,x)=>score(x)>(best?score(best):0)?x:best,null);
+        if(!p) return problems.push('Not found: '+part.join(' '));
+        picked.set(p,(picked.get(p)||0)+quantity(part.join(' '),p.name));
+      });
+      const list=[];
+      picked.forEach((n,p)=>{
+        const free=stock(p)-(cart[p.id]||0);
+        if(n>free) problems.push(p.name+': only '+free+' more in stock');
+        else list.push([p,n]);
+      });
       setTimeout(()=>{
-      const score=p=>p.name.toLowerCase().split(' ').filter(w=>w.length>2&&said.includes(w)).length;
-      const p=db.products.reduce((best,x)=>score(x)>(best?score(best):0)?x:best,null);
-      if(!p) return alert('Not found: '+said);
-      const n=quantity(said,p.name), now=cart[p.id]||0;
-      if(n>stock(p)-now) return alert(`Heard "${said}". Only ${stock(p)-now} more in stock.`);
-      if(confirm(`Add ${n} of ${p.name}?`)) setQty(p,now+n);
+        if(!list.length) return alert(problems.join('\n')||'Not found: '+text);
+        const msg=list.map(([p,n])=>n+' × '+p.name).concat(problems).join('\n');
+        if(confirm('Add these items?\n'+msg)) list.forEach(([p,n])=>setQty(p,(cart[p.id]||0)+n));
       },400);
     };
     r.start();
@@ -339,7 +360,6 @@ function App(){
           </div>
         </>;
       })()}
-      <footer><b>Made by Riya Kumari</b><br/>Smart Kirana Store, a hackathon project, 2026</footer>
     </main>
     <nav>{['Today','Sell','Stock','Khata'].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>{setTab(t);setF({});setQ('');setHeard('');setAcc(null)}}>{t}</button>)}</nav>
   </>;
