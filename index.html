@@ -25,6 +25,7 @@ nav .on{background:var(--ink);color:var(--card)}
 <h1 id="title"></h1>
 <main id="app"></main>
 <nav id="nav"></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const KEY='kirana-v1', $=id=>document.getElementById(id);
 let db={products:[],sales:[],customers:[],payments:[]}, tab='Today', cart={};
@@ -71,7 +72,7 @@ Today(){
    +row('Given on udhaar','₹'+got('udhaar'))
    +'<h2>Needs attention</h2>'+(alerts||'<p>All good.</p>')
    +'<h2>Reorder for next 7 days</h2>'+(order||'<p>Nothing yet.</p>')
-   +'<h2>Backup</h2>'+btn('Download backup','backup()')+'<label>Restore backup<input type="file" accept=".json" onchange="restore(this.files[0])"></label>';
+   +'<h2>Backup</h2>'+btn('Download backup','backup()')+' '+btn('Download Excel','excel()')+'<label>Restore backup<input type="file" accept=".json" onchange="restore(this.files[0])"></label>';
 },
 Sell(){
   const items=db.products.map(p=>row(`${esc(p.name)}<br><small>₹${p.price}, ${stock(p)} in stock</small>`,
@@ -163,6 +164,22 @@ function voice(){
     if(confirm(`Heard "${said}". Add ${n} of ${p.name}?`)) add(p.id,n);
   };
   r.start();
+}
+function excel(){
+  if(!window.XLSX) return alert('Connect to the internet and reload the page');
+  const book=XLSX.utils.book_new();
+  const sheet=(name,head,rows)=>XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([head,...rows]),name);
+  const product=id=>db.products.find(p=>p.id==id)?.name||'Deleted product';
+  const customer=id=>db.customers.find(c=>c.id==id)?.name||'';
+  sheet('Stock',['Product','Quantity','Price','Expiry'],
+    db.products.flatMap(p=>p.batches.filter(b=>b.qty>0).map(b=>[p.name,b.qty,p.price,b.exp])));
+  sheet('Sales',['Date','Product','Quantity','Amount','Payment','Customer'],
+    db.sales.flatMap(s=>s.items.map(i=>[day(s.t),product(i.id),i.qty,i.qty*i.price,s.mode,customer(s.cust)])));
+  sheet('Khata',['Customer','Phone','Pending'],
+    db.customers.map(c=>[c.name,c.phone,account(c).due]));
+  sheet('Payments',['Date','Customer','Amount','Method'],
+    db.payments.map(p=>[day(p.t),customer(p.cust),p.amt,p.mode]));
+  XLSX.writeFile(book,'kirana-'+day()+'.xlsx');
 }
 function backup(){
   const a=document.createElement('a');
